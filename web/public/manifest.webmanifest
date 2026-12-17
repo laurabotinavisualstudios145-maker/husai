@@ -1,0 +1,11 @@
+{
+  "name": "HUSAI – Asistente Digital Juvenil",
+  "short_name": "HUSAI",
+  "description": "Calendario juvenil, integraciones, versículos bíblicos y acompañamiento 911 – Estamos Contigo.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070B1E",
+  "theme_color": "#0D1330",
+  "orientation": "portrait-primary",
+  "lang": "es"
+}

@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    background-color: #f6f7fb;
+    color: #0d1330;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  input, select, textarea {
+    font-size: max(1rem, 1em);
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  button:focus-visible,
+  a:focus-visible {
+    outline: 3px solid #d4af37;
+    outline-offset: 2px;
+  }
+}
+
+/* Native <dialog> modal scroll containment (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(7, 11, 30, 0.72);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Defer validation styling until user interacts (:user-invalid) */
+.husai-field :is(input, select, textarea):user-invalid {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.husai-field :is(input, select, textarea):user-invalid + .husai-error-msg {
+  display: flex;
+}
+
+.husai-error-msg {
+  display: none;
+}
+
+/* Accessible visually hidden helper */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Accessible Scroll-Snap Bible Verse Carousel */
+.verse-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: manipulation;
+}
+
+.verse-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .verse-carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+.verse-carousel-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+}
+
+/* HUSAI signature gradients */
+.bg-husai-hero {
+  background: radial-gradient(120% 100% at 15% 10%, #4c1d95 0%, #141d45 55%, #070b1e 100%);
+}
+
+.bg-husai-card-dark {
+  background: linear-gradient(145deg, #0d1330 0%, #1e2a5e 52%, #3b1779 100%);
+}
+
+.bg-husai-gold-shimmer {
+  background: linear-gradient(135deg, #d4af37 0%, #f5d061 50%, #b88917 100%);
+}
+
+/* Bible verse gradient presets */
+.gradient-midnight-purple {
+  background: linear-gradient(135deg, #070b1e 0%, #1e1b4b 45%, #5b21b6 100%);
+}
+
+.gradient-royal-indigo {
+  background: linear-gradient(135deg, #0d1330 0%, #1e3a8a 50%, #4c1d95 100%);
+}
+
+.gradient-velvet-gold {
+  background: linear-gradient(135deg, #1a103c 0%, #4c1d95 58%, #926718 100%);
+}
+
+.gradient-deep-cosmos {
+  background: linear-gradient(135deg, #090e26 0%, #2e1065 55%, #1e2a5e 100%);
+}
