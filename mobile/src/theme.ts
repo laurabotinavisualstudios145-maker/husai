@@ -22,3 +22,6 @@ export const COLORS = {
 
 export const SMS_PREFILLED_MESSAGE =
   'Un joven te va a contactar, por favor prepárate para atender su comunicación';
+
+export const WHATSAPP_PREFILLED_MESSAGE =
+  'Dios te bendiga, me gustaría hablar con usted';

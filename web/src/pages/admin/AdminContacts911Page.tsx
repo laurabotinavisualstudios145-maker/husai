@@ -72,6 +72,7 @@ export const AdminContacts911Page: React.FC = () => {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<ContactFormState>(emptyContactForm);
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<SupportContact911 | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -91,11 +92,13 @@ export const AdminContacts911Page: React.FC = () => {
   }, []);
 
   const openCreate = () => {
+    setFormError(null);
     setForm(emptyContactForm());
     setShowForm(true);
   };
 
   const openEdit = (c: SupportContact911) => {
+    setFormError(null);
     setForm({
       id: c.id,
       first_name: c.first_name,
@@ -136,16 +139,49 @@ export const AdminContacts911Page: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
+
+    if (!form.first_name.trim() || !form.last_name.trim()) {
+      const msg = 'Por favor ingresa nombres y apellidos del contacto.';
+      setFormError(msg);
+      showToast(msg, 'error');
+      return;
+    }
+    if (!form.role_title.trim()) {
+      const msg = 'Por favor ingresa el cargo o función en la congregación.';
+      setFormError(msg);
+      showToast(msg, 'error');
+      return;
+    }
+    if (!form.phone.trim()) {
+      const msg = 'Por favor ingresa el número de teléfono.';
+      setFormError(msg);
+      showToast(msg, 'error');
+      return;
+    }
+    if (!form.welcome_message.trim()) {
+      const msg = 'Por favor ingresa el mensaje de bienvenida.';
+      setFormError(msg);
+      showToast(msg, 'error');
+      return;
+    }
     if (!form.voluntary_consent_verified) {
-      showToast(
-        'Debes confirmar que esta persona aceptó voluntariamente formar parte del equipo de acompañamiento.',
-        'error'
-      );
+      const msg =
+        'Debes marcar la casilla confirmando que esta persona aceptó voluntariamente formar parte del equipo 911.';
+      setFormError(msg);
+      showToast(msg, 'error');
       return;
     }
     if (!form.allow_whatsapp && !form.allow_call && !form.allow_sms) {
-      showToast('Habilita al menos un canal de comunicación (WhatsApp, Llamada o SMS).', 'error');
+      const msg = 'Habilita al menos un canal de comunicación (WhatsApp, Llamada o SMS).';
+      setFormError(msg);
+      showToast(msg, 'error');
       return;
+    }
+
+    let normalizedWhatsapp = form.whatsapp_url.trim();
+    if (normalizedWhatsapp && !/^https?:\/\//i.test(normalizedWhatsapp)) {
+      normalizedWhatsapp = `https://${normalizedWhatsapp}`;
     }
 
     setSaving(true);
@@ -159,7 +195,7 @@ export const AdminContacts911Page: React.FC = () => {
         short_description: form.short_description.trim(),
         welcome_message: form.welcome_message.trim(),
         phone: form.phone.trim(),
-        whatsapp_url: form.whatsapp_url.trim() || null,
+        whatsapp_url: normalizedWhatsapp || null,
         gender: form.gender,
         photo_url: form.photo_url.trim() || null,
         priority: Number(form.priority) || 10,
@@ -174,7 +210,9 @@ export const AdminContacts911Page: React.FC = () => {
       showToast(form.id ? 'Contacto 911 actualizado.' : 'Contacto 911 registrado.');
       setShowForm(false);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Error al guardar el contacto.', 'error');
+      const msg = err instanceof Error ? err.message : 'Error al guardar el contacto.';
+      setFormError(msg);
+      showToast(msg, 'error');
     } finally {
       setSaving(false);
     }
@@ -256,7 +294,15 @@ export const AdminContacts911Page: React.FC = () => {
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <form noValidate onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {formError && (
+              <div
+                role="alert"
+                className="sm:col-span-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800"
+              >
+                {formError}
+              </div>
+            )}
             <div className="husai-field">
               <label htmlFor="c911-fname" className="block text-sm font-bold text-midnight-900">
                 Nombres *
@@ -337,7 +383,7 @@ export const AdminContacts911Page: React.FC = () => {
               </label>
               <input
                 id="c911-wa"
-                type="url"
+                type="text"
                 value={form.whatsapp_url}
                 onChange={(e) => setForm({ ...form, whatsapp_url: e.target.value })}
                 placeholder="Se genera automáticamente desde el teléfono si se deja vacío"
@@ -512,11 +558,20 @@ export const AdminContacts911Page: React.FC = () => {
                 />
                 <span>
                   Confirmo que esta persona ha aceptado voluntariamente formar parte del equipo de
-                  acompañamiento 911 de HUSAI y autorizó publicar su número para atender a los
+                  acompañamiento 911 de SIBA y autorizó publicar su número para atender a los
                   jóvenes.
                 </span>
               </label>
             </div>
+
+            {formError && (
+              <div
+                role="alert"
+                className="sm:col-span-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800"
+              >
+                {formError}
+              </div>
+            )}
 
             <div className="sm:col-span-2 flex justify-end gap-3 pt-2">
               <button

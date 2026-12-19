@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Shield, UserCheck, UserX } from 'lucide-react';
+import { Bell, BellOff, Shield, UserCheck, UserX } from 'lucide-react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -72,8 +72,9 @@ export const AdminUsersPage: React.FC = () => {
           Usuarios y Roles
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Asigna permisos de <strong>Administrador</strong> únicamente al liderazgo autorizado de la
-          congregación.
+          Usuarios registrados con Google. Asigna permisos de <strong>Administrador</strong>{' '}
+          únicamente al liderazgo autorizado ({users.filter((u) => u.is_active && u.email_notifications !== false).length}{' '}
+          suscritos a avisos por correo).
         </p>
       </div>
 
@@ -109,6 +110,25 @@ export const AdminUsersPage: React.FC = () => {
                         }`}
                       >
                         {u.is_active ? 'Activo' : 'Inactivo'}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                          u.email_notifications !== false
+                            ? 'bg-royal-50 text-royal-800'
+                            : 'bg-slate-100 text-slate-500'
+                        }`}
+                      >
+                        {u.email_notifications !== false ? (
+                          <>
+                            <Bell className="h-3 w-3" aria-hidden="true" />
+                            Avisos activos
+                          </>
+                        ) : (
+                          <>
+                            <BellOff className="h-3 w-3" aria-hidden="true" />
+                            Sin avisos
+                          </>
+                        )}
                       </span>
                     </div>
                     <p className="text-xs text-slate-500">{u.email}</p>

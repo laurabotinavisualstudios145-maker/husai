@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   avatar_url text,
   role public.user_role NOT NULL DEFAULT 'joven',
   is_active boolean NOT NULL DEFAULT true,
+  email_notifications boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
@@ -56,10 +57,10 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 -- Singleton platform settings
 CREATE TABLE IF NOT EXISTS public.app_settings (
   id smallint PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  platform_name text NOT NULL DEFAULT 'HUSAI',
+  platform_name text NOT NULL DEFAULT 'SIBA',
   platform_subtitle text NOT NULL DEFAULT 'Asistente Digital Juvenil',
   logo_url text,
-  welcome_title text NOT NULL DEFAULT '¡Bienvenido a HUSAI!',
+  welcome_title text NOT NULL DEFAULT '¡Bienvenido a SIBA!',
   welcome_message text NOT NULL DEFAULT 'Tu espacio digital de información, organización, comunión y acompañamiento juvenil.',
   registration_form_url text DEFAULT NULL,
   data_update_url text DEFAULT NULL,
@@ -178,7 +179,7 @@ CREATE TRIGGER trg_contacts_911_updated_at
   BEFORE UPDATE ON public.support_contacts_911
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
--- Auto-create profile when a user registers in Supabase Auth
+-- Auto-create profile when a user signs in with Google OAuth in Supabase Auth
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -186,14 +187,25 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  INSERT INTO public.profiles (id, full_name, email, role)
+  INSERT INTO public.profiles (id, full_name, email, avatar_url, role, email_notifications)
   VALUES (
     NEW.id,
-    COALESCE(NEW.raw_user_meta_data->>'full_name', split_part(NEW.email, '@', 1)),
+    COALESCE(
+      NEW.raw_user_meta_data->>'full_name',
+      NEW.raw_user_meta_data->>'name',
+      split_part(NEW.email, '@', 1)
+    ),
     NEW.email,
-    'joven'
+    COALESCE(
+      NEW.raw_user_meta_data->>'avatar_url',
+      NEW.raw_user_meta_data->>'picture'
+    ),
+    'joven',
+    true
   )
-  ON CONFLICT (id) DO NOTHING;
+  ON CONFLICT (id) DO UPDATE SET
+    avatar_url = COALESCE(EXCLUDED.avatar_url, public.profiles.avatar_url),
+    updated_at = now();
   RETURN NEW;
 END;
 $$;

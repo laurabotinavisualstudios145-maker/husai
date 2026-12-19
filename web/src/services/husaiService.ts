@@ -6,6 +6,7 @@ import {
   INITIAL_USAGE_STATS,
   INITIAL_USERS,
   INITIAL_VERSES,
+  INITIAL_YOUTH_MEMBERS,
 } from '../data/seedData';
 import type {
   Activity,
@@ -18,6 +19,7 @@ import type {
   SupportContact911,
   UserProfile,
   UserRole,
+  YouthMember,
 } from '../types';
 import { isUpcomingActivity, toLocalDateISO } from '../utils/date';
 
@@ -30,6 +32,7 @@ interface LocalDb {
   contacts: SupportContact911[];
   users: UserProfile[];
   stats: DailyUsageStat[];
+  youthMembers: YouthMember[];
 }
 
 function getLocalDb(): LocalDb {
@@ -39,6 +42,15 @@ function getLocalDb(): LocalDb {
       const parsed = JSON.parse(raw) as LocalDb;
       if (parsed && parsed.settings && Array.isArray(parsed.activities)) {
         parsed.settings = { ...INITIAL_SETTINGS, ...parsed.settings };
+        if (parsed.settings.platform_name === 'HUSAI') {
+          parsed.settings.platform_name = 'SIBA';
+        }
+        if (parsed.settings.welcome_title === '¡Bienvenido a HUSAI!') {
+          parsed.settings.welcome_title = '¡Bienvenido a SIBA!';
+        }
+        if (!Array.isArray(parsed.youthMembers)) {
+          parsed.youthMembers = [...INITIAL_YOUTH_MEMBERS];
+        }
         return parsed;
       }
     }
@@ -52,6 +64,7 @@ function getLocalDb(): LocalDb {
     contacts: [...INITIAL_CONTACTS_911],
     users: [...INITIAL_USERS],
     stats: [...INITIAL_USAGE_STATS],
+    youthMembers: [...INITIAL_YOUTH_MEMBERS],
   };
   saveLocalDb(fresh);
   return fresh;
@@ -145,8 +158,12 @@ export async function upsertBibleVerse(
   input: Omit<BibleVerse, 'id' | 'created_at' | 'updated_at'> & { id?: string }
 ): Promise<BibleVerse> {
   if (isSupabaseConfigured && supabase) {
-    if (input.id) {
-      const { id, ...rest } = input;
+    const { id, created_at: _c, updated_at: _u, ...rest } = input as typeof input & {
+      created_at?: string;
+      updated_at?: string;
+    };
+
+    if (id) {
       const { data, error } = await supabase
         .from('bible_verses')
         .update(rest)
@@ -158,7 +175,7 @@ export async function upsertBibleVerse(
     }
     const { data, error } = await supabase
       .from('bible_verses')
-      .insert(input)
+      .insert(rest)
       .select()
       .single();
     if (error) throw new Error(error.message);
@@ -223,8 +240,12 @@ export async function upsertActivity(
   input: Omit<Activity, 'id' | 'created_at' | 'updated_at'> & { id?: string }
 ): Promise<Activity> {
   if (isSupabaseConfigured && supabase) {
-    if (input.id) {
-      const { id, ...rest } = input;
+    const { id, created_at: _c, updated_at: _u, ...rest } = input as typeof input & {
+      created_at?: string;
+      updated_at?: string;
+    };
+
+    if (id) {
       const { data, error } = await supabase
         .from('activities')
         .update(rest)
@@ -236,7 +257,7 @@ export async function upsertActivity(
     }
     const { data, error } = await supabase
       .from('activities')
-      .insert(input)
+      .insert(rest)
       .select()
       .single();
     if (error) throw new Error(error.message);
@@ -303,8 +324,12 @@ export async function upsertContact911(
   input: Omit<SupportContact911, 'id' | 'created_at' | 'updated_at'> & { id?: string }
 ): Promise<SupportContact911> {
   if (isSupabaseConfigured && supabase) {
-    if (input.id) {
-      const { id, ...rest } = input;
+    const { id, created_at: _c, updated_at: _u, ...rest } = input as typeof input & {
+      created_at?: string;
+      updated_at?: string;
+    };
+
+    if (id) {
       const { data, error } = await supabase
         .from('support_contacts_911')
         .update(rest)
@@ -316,7 +341,7 @@ export async function upsertContact911(
     }
     const { data, error } = await supabase
       .from('support_contacts_911')
-      .insert(input)
+      .insert(rest)
       .select()
       .single();
     if (error) throw new Error(error.message);
@@ -420,7 +445,12 @@ export async function fetchUsers(): Promise<UserProfile[]> {
 
 export async function updateUserRoleAndStatus(
   userId: string,
-  updates: { role?: UserRole; is_active?: boolean; full_name?: string }
+  updates: {
+    role?: UserRole;
+    is_active?: boolean;
+    full_name?: string;
+    email_notifications?: boolean;
+  }
 ): Promise<UserProfile> {
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase
@@ -440,6 +470,70 @@ export async function updateUserRoleAndStatus(
   return db.users[idx];
 }
 
+export async function fetchEmailSubscribers(): Promise<UserProfile[]> {
+  const [users, youthMembers] = await Promise.all([
+    fetchUsers().catch(() => [] as UserProfile[]),
+    fetchYouthMembers().catch(() => [] as YouthMember[]),
+  ]);
+
+  const byEmail = new Map<string, UserProfile>();
+
+  for (const u of users) {
+    if (u.is_active && u.email_notifications !== false && u.email?.trim()) {
+      byEmail.set(u.email.trim().toLowerCase(), u);
+    }
+  }
+
+  for (const m of youthMembers) {
+    const email = m.email?.trim().toLowerCase();
+    if (m.data_protection_accepted && email && !byEmail.has(email)) {
+      byEmail.set(email, {
+        id: m.id,
+        full_name: m.full_name,
+        email,
+        avatar_url: null,
+        role: 'joven',
+        is_active: true,
+        email_notifications: true,
+        created_at: m.created_at,
+        updated_at: m.updated_at,
+      });
+    }
+  }
+
+  return Array.from(byEmail.values());
+}
+
+export async function sendActivityEmailNotification(
+  activityId: string
+): Promise<{ sentCount: number; subject: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    const subs = await fetchEmailSubscribers();
+    return {
+      sentCount: subs.length,
+      subject: 'Notificación de actividad (Modo Demo Local)',
+    };
+  }
+
+  const { data, error } = await supabase.functions.invoke('send-activity-notification', {
+    body: { activityId },
+  });
+
+  if (error) {
+    throw new Error(
+      error.message ||
+        'No se pudo ejecutar la Edge Function send-activity-notification. Verifica que esté desplegada con RESEND_API_KEY.'
+    );
+  }
+  if (data?.error) {
+    throw new Error(String(data.error));
+  }
+  return {
+    sentCount: Number(data?.sentCount ?? 0),
+    subject: String(data?.subject ?? ''),
+  };
+}
+
 export function upsertLocalUser(user: UserProfile): UserProfile {
   const db = getLocalDb();
   const idx = db.users.findIndex((u) => u.id === user.id || u.email.toLowerCase() === user.email.toLowerCase());
@@ -451,6 +545,210 @@ export function upsertLocalUser(user: UserProfile): UserProfile {
   db.users.unshift(user);
   saveLocalDb(db);
   return user;
+}
+
+// -----------------------------------------------------------------------------
+// YOUTH DATABASE (Base de Datos Juvenil interna de SIBA)
+// -----------------------------------------------------------------------------
+export async function fetchYouthMembers(): Promise<YouthMember[]> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from('youth_members')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as YouthMember[];
+  }
+  return getLocalDb().youthMembers;
+}
+
+export async function fetchOwnYouthMember(userId: string): Promise<YouthMember | null> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from('youth_members')
+      .select('*')
+      .eq('user_id', userId)
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) return null;
+    return (data as YouthMember) ?? null;
+  }
+  return getLocalDb().youthMembers.find((m) => m.user_id === userId) ?? null;
+}
+
+export type YouthMemberInput = Omit<YouthMember, 'id' | 'created_at' | 'updated_at'> & {
+  id?: string;
+};
+
+export interface YouthSubmitResult {
+  member: YouthMember;
+  alreadyExisted: boolean;
+}
+
+/**
+ * Public youth form submission with duplicate detection.
+ * - On Supabase: calls secure server-side RPC `submit_youth_member` which checks
+ *   normalized full_name, phone digits (>= 7), or authenticated user_id without leaking other records.
+ * - Updates existing record in-place and returns `alreadyExisted: true` so the UI tells the youth
+ *   "Tus datos ya estaban en la base de datos".
+ */
+export async function submitYouthMemberForm(input: YouthMemberInput): Promise<YouthSubmitResult> {
+  if (!input.data_protection_accepted) {
+    throw new Error('Debes aceptar la autorización de protección de datos personales.');
+  }
+
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase.rpc('submit_youth_member', {
+      p_full_name: input.full_name,
+      p_birth_date: input.birth_date || null,
+      p_phone: input.phone,
+      p_alt_phone: input.alt_phone || null,
+      p_address: input.address,
+      p_neighborhood: input.neighborhood,
+      p_is_baptized: input.is_baptized,
+      p_is_promised: input.is_promised,
+      p_data_protection_accepted: input.data_protection_accepted,
+      p_data_protection_version: input.data_protection_version,
+      p_email: input.email || null,
+      p_marital_status: input.marital_status || null,
+    });
+
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    const now = new Date().toISOString();
+    return {
+      alreadyExisted: Boolean(row?.already_existed),
+      member: {
+        ...input,
+        id: String(row?.member_id ?? generateId('ym')),
+        created_at: now,
+        updated_at: now,
+      },
+    };
+  }
+
+  // Local Demo Mode duplicate check (mirrors SQL RPC logic)
+  const db = getLocalDb();
+  const normName = input.full_name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+  const phoneDigits = input.phone.replace(/\D/g, '');
+  const now = new Date().toISOString();
+
+  const existingIdx = db.youthMembers.findIndex((m) => {
+    const mName = m.full_name
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+    const mDigits = m.phone.replace(/\D/g, '');
+    return (
+      (normName && mName === normName) ||
+      (phoneDigits.length >= 7 && mDigits === phoneDigits) ||
+      (input.user_id && m.user_id === input.user_id)
+    );
+  });
+
+  if (existingIdx !== -1) {
+    db.youthMembers[existingIdx] = {
+      ...db.youthMembers[existingIdx],
+      ...input,
+      id: db.youthMembers[existingIdx].id,
+      updated_at: now,
+    };
+    saveLocalDb(db);
+    return { member: db.youthMembers[existingIdx], alreadyExisted: true };
+  }
+
+  const created: YouthMember = {
+    ...input,
+    id: generateId('ym'),
+    created_at: now,
+    updated_at: now,
+  };
+  db.youthMembers.unshift(created);
+  saveLocalDb(db);
+  return { member: created, alreadyExisted: false };
+}
+
+export async function saveYouthMember(input: YouthMemberInput): Promise<YouthMember> {
+  if (!input.data_protection_accepted) {
+    throw new Error('Debes aceptar la autorización de protección de datos personales.');
+  }
+
+  if (isSupabaseConfigured && supabase) {
+    const { id, ...payload } = input;
+
+    if (id) {
+      const { data, error } = await supabase
+        .from('youth_members')
+        .update(payload)
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw new Error(error.message);
+      return data as YouthMember;
+    }
+
+    // For inserts with user_id = null (anonymous youth or admin manual entry),
+    // avoid .select() after insert so anon RLS (which hides SELECT) never fails,
+    // and let PostgreSQL generate the UUID cleanly via DEFAULT gen_random_uuid().
+    if (!payload.user_id) {
+      const now = new Date().toISOString();
+      const { error } = await supabase.from('youth_members').insert(payload);
+      if (error) throw new Error(error.message);
+      return {
+        ...payload,
+        id: generateId('ym'),
+        created_at: now,
+        updated_at: now,
+      };
+    }
+
+    const { data, error } = await supabase
+      .from('youth_members')
+      .insert(payload)
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    return data as YouthMember;
+  }
+
+  const db = getLocalDb();
+  const now = new Date().toISOString();
+  if (input.id) {
+    const idx = db.youthMembers.findIndex((m) => m.id === input.id);
+    if (idx !== -1) {
+      db.youthMembers[idx] = { ...db.youthMembers[idx], ...input, updated_at: now };
+      saveLocalDb(db);
+      return db.youthMembers[idx];
+    }
+  }
+  const created: YouthMember = {
+    ...input,
+    id: generateId('ym'),
+    created_at: now,
+    updated_at: now,
+  };
+  db.youthMembers.unshift(created);
+  saveLocalDb(db);
+  return created;
+}
+
+export async function deleteYouthMember(id: string): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.from('youth_members').delete().eq('id', id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const db = getLocalDb();
+  db.youthMembers = db.youthMembers.filter((m) => m.id !== id);
+  saveLocalDb(db);
 }
 
 // -----------------------------------------------------------------------------

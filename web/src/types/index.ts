@@ -47,6 +47,7 @@ export interface UserProfile {
   avatar_url: string | null;
   role: UserRole;
   is_active: boolean;
+  email_notifications: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -128,6 +129,26 @@ export interface DailyUsageStat {
   page_views: number;
   calendar_views: number;
   support_911_opens: number;
+}
+
+export interface YouthMember {
+  id: string;
+  user_id: string | null;
+  full_name: string;
+  birth_date: string | null; // YYYY-MM-DD or null ("Sin fecha")
+  phone: string;
+  alt_phone: string | null;
+  address: string;
+  neighborhood: string;
+  is_baptized: boolean;
+  is_promised: boolean;
+  marital_status?: string | null;
+  data_protection_accepted: boolean;
+  data_protection_accepted_at: string;
+  data_protection_version: string;
+  email: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface DashboardStats {

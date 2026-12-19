@@ -27,7 +27,7 @@ const ADMIN_NAV = [
   { to: '/admin/integraciones', label: 'Integraciones', icon: Sparkles },
   { to: '/admin/contactos-911', label: 'Contactos 911', icon: HeartHandshake },
   { to: '/admin/versiculos', label: 'Versículos bíblicos', icon: BookOpen },
-  { to: '/admin/actualizacion-datos', label: 'Registro y Datos', icon: ClipboardCheck },
+  { to: '/admin/actualizacion-datos', label: 'Base de Datos Juvenil', icon: ClipboardCheck },
   { to: '/admin/usuarios', label: 'Usuarios y roles', icon: Users },
   { to: '/admin/configuracion', label: 'Configuración', icon: Settings },
 ];

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  BellRing,
   CalendarDays,
   Clock,
   Edit3,
@@ -12,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { NotifyActivityModal } from '../../components/NotifyActivityModal';
 import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -66,6 +68,7 @@ export const AdminActivitiesPage: React.FC<AdminActivitiesPageProps> = ({
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Activity | null>(null);
+  const [notifyTarget, setNotifyTarget] = useState<Activity | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   const emptyForm = (): ActivityFormState => ({
@@ -548,7 +551,17 @@ export const AdminActivitiesPage: React.FC<AdminActivitiesPageProps> = ({
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {act.status === 'publicada' && (
+                  <button
+                    type="button"
+                    onClick={() => setNotifyTarget(act)}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-royal-200 bg-royal-50 px-3.5 py-2 text-xs font-bold text-royal-800 transition hover:bg-royal-100"
+                  >
+                    <BellRing className="h-4 w-4" aria-hidden="true" />
+                    Notificar
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => openEdit(act)}
@@ -580,6 +593,8 @@ export const AdminActivitiesPage: React.FC<AdminActivitiesPageProps> = ({
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />
+
+      <NotifyActivityModal activity={notifyTarget} onClose={() => setNotifyTarget(null)} />
     </div>
   );
 };

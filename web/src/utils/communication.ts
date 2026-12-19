@@ -3,6 +3,9 @@ import type { SupportContact911 } from '../types';
 export const SMS_PREFILLED_MESSAGE =
   'Un joven te va a contactar, por favor prepárate para atender su comunicación';
 
+export const WHATSAPP_PREFILLED_MESSAGE =
+  'Dios te bendiga, me gustaría hablar con usted';
+
 /**
  * Strips non-numeric characters while keeping a leading '+' when present.
  */
@@ -19,15 +22,22 @@ export function normalizePhoneForWhatsApp(phone: string): string {
 }
 
 /**
- * Builds the WhatsApp conversation URL. Uses custom whatsapp_url if configured,
- * otherwise generates https://wa.me/<digits>.
+ * Builds the WhatsApp conversation URL with the prefilled greeting message.
+ * Uses custom whatsapp_url if configured, otherwise generates https://wa.me/<digits>.
  */
-export function buildWhatsAppLink(contact: Pick<SupportContact911, 'phone' | 'whatsapp_url'>): string {
+export function buildWhatsAppLink(
+  contact: Pick<SupportContact911, 'phone' | 'whatsapp_url'>,
+  customMessage: string = WHATSAPP_PREFILLED_MESSAGE
+): string {
+  const encodedText = encodeURIComponent(customMessage);
   if (contact.whatsapp_url && contact.whatsapp_url.trim().length > 0) {
-    return contact.whatsapp_url.trim();
+    const base = contact.whatsapp_url.trim();
+    if (/[?&]text=/i.test(base)) return base;
+    const sep = base.includes('?') ? '&' : '?';
+    return `${base}${sep}text=${encodedText}`;
   }
   const digits = normalizePhoneForWhatsApp(contact.phone);
-  return `https://wa.me/${digits}`;
+  return `https://wa.me/${digits}?text=${encodedText}`;
 }
 
 /**

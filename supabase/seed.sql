@@ -18,10 +18,10 @@ INSERT INTO public.app_settings (
   emergency_note
 ) VALUES (
   1,
-  'HUSAI',
+  'SIBA',
   'Asistente Digital Juvenil',
   NULL,
-  '¡Bienvenido a HUSAI!',
+  '¡Bienvenido a SIBA!',
   'Tu espacio digital de comunión, actividades, crecimiento espiritual y acompañamiento cercano.',
   NULL,
   NULL,

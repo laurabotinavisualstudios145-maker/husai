@@ -36,7 +36,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
           </div>
           <h1 className="mt-4 text-2xl font-bold text-midnight-900">Acceso restringido</h1>
           <p className="mt-2 text-sm text-slate-600">
-            Esta sección es exclusiva para administradores de HUSAI. Tu cuenta actual tiene el rol{' '}
+            Esta sección es exclusiva para administradores de SIBA. Tu cuenta actual tiene el rol{' '}
             <strong className="text-midnight-900">Joven</strong>.
           </p>
           <a

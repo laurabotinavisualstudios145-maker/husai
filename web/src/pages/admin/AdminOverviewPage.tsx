@@ -198,9 +198,7 @@ export const AdminOverviewPage: React.FC = () => {
                     },
                     {
                       to: '/admin/actualizacion-datos',
-                      label: settings.data_update_url
-                        ? 'Actualizar enlace de base de datos'
-                        : 'Configurar enlace de base de datos (pendiente)',
+                      label: 'Base de Datos Juvenil (Barrios y Direcciones)',
                       icon: Sparkles,
                     },
                     {

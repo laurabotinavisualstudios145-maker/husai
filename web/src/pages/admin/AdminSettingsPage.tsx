@@ -47,7 +47,7 @@ export const AdminSettingsPage: React.FC = () => {
     setSaving(true);
     try {
       await updateSettings({
-        platform_name: platformName.trim() || 'HUSAI',
+        platform_name: platformName.trim() || 'SIBA',
         platform_subtitle: subtitle.trim() || 'Asistente Digital Juvenil',
         logo_url: logoUrl.trim() || null,
         welcome_title: welcomeTitle.trim(),
@@ -82,7 +82,7 @@ export const AdminSettingsPage: React.FC = () => {
           <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Vista previa del encabezado
           </p>
-          <BrandMark name={platformName || 'HUSAI'} subtitle={subtitle} logoUrl={logoUrl || null} dark />
+          <BrandMark name={platformName || 'SIBA'} subtitle={subtitle} logoUrl={logoUrl || null} dark />
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

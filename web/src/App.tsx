@@ -11,16 +11,17 @@ import { DataUpdatePage } from './pages/DataUpdatePage';
 import { HomePage } from './pages/HomePage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
 import { LoginPage } from './pages/LoginPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { RegisterLinkPage } from './pages/RegisterLinkPage';
 import { Support911Page } from './pages/Support911Page';
 import { AdminActivitiesPage } from './pages/admin/AdminActivitiesPage';
 import { AdminCalendarPage } from './pages/admin/AdminCalendarPage';
 import { AdminContacts911Page } from './pages/admin/AdminContacts911Page';
-import { AdminDataUpdatePage } from './pages/admin/AdminDataUpdatePage';
 import { AdminOverviewPage } from './pages/admin/AdminOverviewPage';
 import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AdminVersesPage } from './pages/admin/AdminVersesPage';
+import { AdminYouthDatabasePage } from './pages/admin/AdminYouthDatabasePage';
 
 export const App: React.FC = () => {
   return (
@@ -37,6 +38,14 @@ export const App: React.FC = () => {
                 <Route path="/911" element={<Support911Page />} />
                 <Route path="/actualizar-datos" element={<DataUpdatePage />} />
                 <Route path="/registro" element={<RegisterLinkPage />} />
+                <Route
+                  path="/perfil"
+                  element={
+                    <ProtectedRoute>
+                      <ProfilePage />
+                    </ProtectedRoute>
+                  }
+                />
                 <Route path="/admin/ingresar" element={<LoginPage />} />
                 <Route path="/ingresar" element={<Navigate to="/admin/ingresar" replace />} />
               </Route>
@@ -59,7 +68,7 @@ export const App: React.FC = () => {
                 />
                 <Route path="contactos-911" element={<AdminContacts911Page />} />
                 <Route path="versiculos" element={<AdminVersesPage />} />
-                <Route path="actualizacion-datos" element={<AdminDataUpdatePage />} />
+                <Route path="actualizacion-datos" element={<AdminYouthDatabasePage />} />
                 <Route path="usuarios" element={<AdminUsersPage />} />
                 <Route path="configuracion" element={<AdminSettingsPage />} />
               </Route>

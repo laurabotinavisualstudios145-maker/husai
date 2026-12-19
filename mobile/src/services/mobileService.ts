@@ -1,6 +1,6 @@
 import { Linking, Platform } from 'react-native';
 import { isMobileSupabaseConfigured, supabase } from '../lib/supabase';
-import { SMS_PREFILLED_MESSAGE } from '../theme';
+import { SMS_PREFILLED_MESSAGE, WHATSAPP_PREFILLED_MESSAGE } from '../theme';
 import type {
   GenderPreference,
   MobileActivity,
@@ -223,9 +223,15 @@ export async function assignRandom911Mobile(
 }
 
 export function openWhatsApp(contact: MobileContact911): Promise<void> {
-  const url =
-    contact.whatsapp_url?.trim() ||
-    `https://wa.me/${contact.phone.replace(/\D/g, '')}`;
+  const encodedText = encodeURIComponent(WHATSAPP_PREFILLED_MESSAGE);
+  if (contact.whatsapp_url && contact.whatsapp_url.trim().length > 0) {
+    const base = contact.whatsapp_url.trim();
+    const url = /[?&]text=/i.test(base)
+      ? base
+      : `${base}${base.includes('?') ? '&' : '?'}text=${encodedText}`;
+    return Linking.openURL(url);
+  }
+  const url = `https://wa.me/${contact.phone.replace(/\D/g, '')}?text=${encodedText}`;
   return Linking.openURL(url);
 }
 

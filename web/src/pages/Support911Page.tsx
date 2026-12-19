@@ -247,7 +247,7 @@ export const Support911Page: React.FC = () => {
             911 – No estás solo, estamos para ayudarte
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base">
-            Hay momentos en los que simplemente necesitamos hablar con alguien. En HUSAI queremos
+            Hay momentos en los que simplemente necesitamos hablar con alguien. En {settings.platform_name} queremos
             recordarte que no estás solo. Estamos aquí para escucharte y acompañarte.
           </p>
         </div>
@@ -313,7 +313,7 @@ export const Support911Page: React.FC = () => {
                 Opción 2
               </span>
               <h2 className="mt-1 text-xl font-extrabold text-midnight-900 sm:text-2xl">
-                QUIERO QUE HUSAI ELIJA POR MÍ
+                QUIERO QUE {settings.platform_name} ELIJA POR MÍ
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
                 Si no sabes a quién escribirle, te ayudamos conectándote de forma aleatoria con una
@@ -322,7 +322,7 @@ export const Support911Page: React.FC = () => {
             </div>
 
             <span className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-2xl bg-gradient-to-r from-royal-600 to-royal-700 px-5 py-3 text-sm font-extrabold text-white shadow-glow transition group-hover:brightness-110">
-              Que HUSAI me conecte ahora
+              Que {settings.platform_name} me conecte ahora
             </span>
           </button>
         </section>
@@ -349,7 +349,7 @@ export const Support911Page: React.FC = () => {
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-royal-300 bg-royal-50 px-4 py-2 text-xs font-bold text-royal-800 transition hover:bg-royal-100"
             >
               <Sparkles className="h-4 w-4 text-gold-600" aria-hidden="true" />
-              Prefiero que HUSAI elija por mí
+              Prefiero que {settings.platform_name} elija por mí
             </button>
           </div>
 
@@ -595,7 +595,7 @@ export const Support911Page: React.FC = () => {
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-royal-300 bg-white px-5 py-2.5 text-sm font-bold text-royal-800 transition hover:bg-royal-50"
               >
                 <Sparkles className="h-4 w-4 text-gold-600" aria-hidden="true" />
-                Que HUSAI elija por mí
+                Que {settings.platform_name} elija por mí
               </button>
             </div>
           </div>

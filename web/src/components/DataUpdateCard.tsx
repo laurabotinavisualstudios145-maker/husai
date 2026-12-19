@@ -1,8 +1,7 @@
 import React from 'react';
-import { ClipboardCheck, ExternalLink, Info } from 'lucide-react';
+import { ArrowRight, ClipboardCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAppData } from '../context/AppDataContext';
-import { useAuth } from '../context/AuthContext';
 
 interface DataUpdateCardProps {
   compact?: boolean;
@@ -10,8 +9,6 @@ interface DataUpdateCardProps {
 
 export const DataUpdateCard: React.FC<DataUpdateCardProps> = ({ compact = false }) => {
   const { settings } = useAppData();
-  const { isAdmin } = useAuth();
-  const hasUrl = Boolean(settings.data_update_url && settings.data_update_url.trim().length > 0);
 
   return (
     <section
@@ -28,7 +25,7 @@ export const DataUpdateCard: React.FC<DataUpdateCardProps> = ({ compact = false 
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-royal-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-royal-800">
             <ClipboardCheck className="h-4 w-4 text-royal-600" aria-hidden="true" />
-            Actualización de datos
+            Base de Datos Juvenil
           </div>
           <h2 className="mt-3 text-xl font-extrabold text-midnight-900 sm:text-2xl">
             Mantengámonos conectados
@@ -39,39 +36,13 @@ export const DataUpdateCard: React.FC<DataUpdateCardProps> = ({ compact = false 
         </div>
 
         <div className="flex flex-col items-stretch sm:items-start md:items-end gap-2 shrink-0">
-          {hasUrl ? (
-            <a
-              href={settings.data_update_url!}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-midnight-900 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-glow transition hover:bg-royal-700 hover:-translate-y-0.5"
-            >
-              ACTUALIZAR MIS DATOS
-              <ExternalLink className="h-4 w-4 text-gold-300" aria-hidden="true" />
-            </a>
-          ) : (
-            <div className="rounded-2xl border border-gold-400/50 bg-white/90 px-4 py-3 text-xs text-slate-700 max-w-xs">
-              <div className="flex items-start gap-2">
-                <Info className="h-4 w-4 text-gold-600 shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <p className="font-semibold text-midnight-900">
-                    Enlace en preparación por la congregación
-                  </p>
-                  <p className="mt-0.5 text-slate-600">
-                    El formulario oficial aún no ha sido vinculado.
-                  </p>
-                  {isAdmin && (
-                    <Link
-                      to="/admin/actualizacion-datos"
-                      className="mt-2 inline-flex font-bold text-royal-700 underline hover:text-royal-900"
-                    >
-                      Configurar enlace ahora →
-                    </Link>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
+          <Link
+            to="/actualizar-datos"
+            className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-midnight-900 px-6 py-3.5 text-sm font-extrabold tracking-wide text-white shadow-glow transition hover:bg-royal-700 hover:-translate-y-0.5"
+          >
+            ACTUALIZAR MIS DATOS
+            <ArrowRight className="h-4 w-4 text-gold-300" aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </section>

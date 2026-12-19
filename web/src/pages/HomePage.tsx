@@ -107,7 +107,7 @@ export const HomePage: React.FC = () => {
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-slate-200">
               Si necesitas hablar, desahogarte u orientación cercana, puedes elegir con quién
-              comunicarte o dejar que HUSAI te conecte con alguien de nuestro equipo.
+              comunicarte o dejar que {settings.platform_name} te conecte con alguien de nuestro equipo.
             </p>
           </div>
 
